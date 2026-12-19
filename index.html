@@ -206,7 +206,7 @@ summary{font-size:.92rem}
 .adjust{min-width:0}
 input[type=range]{display:block;min-width:0;accent-color:var(--mint);background:none;margin:0;min-height:44px;padding:0;border:0}
 .adjust label,#surfaceControls label,.rangeLabel{margin:0;font-size:.85rem;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:3px}
-output{color:var(--muted);font-weight:400}
+.output{color:var(--muted);font-weight:400}
 #quickColours{display:grid;grid-template-columns:repeat(8,1fr);margin-top:8px;gap:2px}
 #quickColours button{padding:0;min-width:44px}
 #quickColours button span{width:28px;height:28px;border-radius:50%;border:1px solid #8886}
@@ -390,9 +390,9 @@ output{color:var(--muted);font-weight:400}
 <div class="wheelRow">
 <div id="disc"><canvas id="spectrum" width="340" height="340" aria-label="Hue and saturation. Use the sliders for keyboard control."></canvas><span id="cursor"></span></div>
 <div class="adjust">
-<label for="hue">Hue <output id="hueOut"></output></label><input type="range" id="hue" min="0" max="359">
-<label for="sat">Colour <output id="satOut"></output></label><input type="range" id="sat" min="0" max="100">
-<label for="value">Brightness <output id="valueOut"></output></label><input type="range" id="value" min="0" max="100">
+<label for="hue">Hue <span class="output" id="hueOut"></span></label><input type="range" id="hue" min="0" max="359">
+<label for="sat">Colour <span class="output" id="satOut"></span></label><input type="range" id="sat" min="0" max="100">
+<label for="value">Brightness <span class="output" id="valueOut"></span></label><input type="range" id="value" min="0" max="100">
 </div></div>
 <div class="tools"><input type="color" id="picker" aria-label="Pick custom colour"><input id="wheelHex" maxlength="7" spellcheck="false" aria-label="Hex colour"><button type="button" id="copyWheel" data-icon="copy">Copy</button></div>
 <p id="hexError" hidden>Enter a six-digit hex colour.</p>
@@ -406,7 +406,7 @@ output{color:var(--muted);font-weight:400}
 </div>
 <div id="surfaceControls">
 <div class="row"><label for="surface">Card texture</label><select id="surface"></select></div>
-<label for="strength">Strength <output id="strengthOut"></output></label><input type="range" id="strength" min="0" max="65">
+<label for="strength">Strength <span class="output" id="strengthOut"></span></label><input type="range" id="strength" min="0" max="65">
 </div>
 <details><summary>How is this rated?</summary>
 <p>Text uses the lowest contrast on the textured card, including any highlighted words. Below 4.5:1 is Bad. Aim for 7:1 or more.</p>
