@@ -33,6 +33,8 @@ async function run(){
     };
     for(const [width,height] of [[320,680],[360,800],[390,844],[412,915],[768,1024],[1440,960]]){
       await page.setViewportSize({width,height});
+      await page.reload();
+      await page.waitForSelector('.pair',{timeout:8000});
       await check();
       await page.screenshot({path:'screens/'+width+'.png'});
       for(const tab of ['fonts','graphics','text','motion']){
@@ -59,10 +61,18 @@ async function run(){
     await page.click('#saveForm button');
     await page.click('#clients button:first-child');
     await check();
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(()=>scrollTo(0,0));
+    await check();
+    await page.screenshot({path:'screens/light.png'});
     const png=await page.screenshot();
     await page.setInputFiles('#file',{name:'test.png',mimeType:'image/png',buffer:png});
     await page.waitForSelector('#sample',{state:'hidden',timeout:5000});
     assert((await page.locator('.swatch').count())<=8);
+    await page.click('#safe');
+    await page.evaluate(()=>scrollTo(0,0));
+    await page.screenshot({path:'screens/portrait.png'});
+    await check();
     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
     await page.context().setOffline(true);
     await page.reload();
