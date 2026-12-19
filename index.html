@@ -66,6 +66,9 @@ nav{min-height:68px;padding:8px 0}
 #guide{position:absolute;inset:0;pointer-events:none}
 #guide div{position:absolute;border:1.5px dashed white;box-shadow:0 0 2px #222;background:#14282826}
 #guide span{position:absolute;top:0;left:0;color:#fff;background:#101414e8;font:600 clamp(10px,2cqw,15px)/1.45 Arial;padding:0 4px}
+#guide .zone span{top:auto;bottom:100%;left:auto;right:0}
+#preview.alignRight .zone span{left:0;right:auto}
+#preview .overlay{z-index:1}
 .face{left:32%;top:7%;width:36%;height:49%}
 .zone{bottom:10%;left:10%;width:80%;height:22%}
 .corner{width:17%;height:10%;right:0;bottom:0}.corner.last{left:0}
@@ -193,7 +196,7 @@ dialog .row{margin-bottom:10px}dialog form{margin-bottom:18px}
 <button type="button" class="icon" id="play" aria-label="Replay animation" data-icon="play"><span class="replay">Replay</span></button>
 </div></div>
 <p id="notice" hidden></p>
-<p id="hint" hidden>Keep faces clear. Avoid the UI corners. For 9:16 Shorts, leave the right edge and bottom fifth free. Guides are estimates.</p>
+<p id="hint" hidden>UI marks YouTube controls. Keep faces clear. Avoid the UI corners. For 9:16 Shorts, leave the right edge and bottom fifth free. Guides are estimates.</p>
 </section>
 <section class="card" id="paletteCard">
 <div class="row heading"><h2 id="paletteTitle">Frame palette</h2><div class="tools paletteTools">
@@ -539,6 +542,7 @@ function fit(){
 }
 function refresh(){
   const side=state.position===0?autoSide:state.position===1?'left':'right';
+  preview.classList.toggle('alignRight',side==='right');
   for(const el of [$('lower'),$('stat')]){
     el.style.left=el.style.right='auto';
     el.style[side]=aspect<1&&side==='right'?'18%':'7%';
@@ -570,8 +574,10 @@ function resize(){
 }
 $('zoom').onclick=()=>{
   const zoom=$('previewCard').classList.toggle('zoom');
+  for(const node of all('header,.intro,#workspace,#paletteCard,#advice'))node.inert=zoom;
   $('zoom').innerHTML=icon(zoom?'close':'expand');
   $('zoom').setAttribute('aria-label',zoom?'Close expanded preview':'Expand preview');
+  $('zoom').focus();
   resize();
 };
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&$('previewCard').classList.contains('zoom'))$('zoom').click();});
