@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
       - name: Check mobile layouts and offline mode
         run: |
           npm install --no-save --ignore-scripts playwright@1.51.1
-          npx playwright install chromium --only-shell
+          export BROWSER_PATH="$(command -v google-chrome)"
           node tests/mobile.cjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -28,7 +28,7 @@ jobs:
           name: Phone-layouts
           path: screens/
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

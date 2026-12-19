@@ -11,7 +11,7 @@ const server = require('node:http').createServer((req,res)=>{
 async function run(){
   fs.mkdirSync('screens',{recursive:true});
   await new Promise(resolve=>server.listen(0,'localhost',resolve));
-  const browser=await chromium.launch({args:['--no-sandbox']});
+  const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH,args:['--no-sandbox']});
   try {
     const page=await browser.newPage();
     const errors=[];
