@@ -31,8 +31,8 @@ jobs:
           name: Build and verify the Android APK
           command: bash android/build.sh
       - store_artifacts:
-          path: out/ShivaCutLab.apk
-          destination: ShivaCutLab.apk
+          path: out/CutLabCreator.apk
+          destination: CutLabCreator.apk
 workflows:
   test-and-package:
     jobs:

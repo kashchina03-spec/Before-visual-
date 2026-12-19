@@ -1,6 +1,6 @@
 'use strict';
 const namePrefix = 'shiva-cutlab-' + self.registration.scope;
-const cacheName = namePrefix + 'v1';
+const cacheName = namePrefix + 'v2';
 const home = new URL('./index.html', self.location.href).href;
 
 self.addEventListener('install', event => {

@@ -27,6 +27,6 @@ if [[ -z "${CUTLAB_KEYSTORE:-}" ]]; then
     -dname "CN=CutLab Test Build" -noprompt
 fi
 "$tools/apksigner" sign --ks "$CUTLAB_KEYSTORE" --ks-pass env:CUTLAB_PASSWORD \
-  --out out/ShivaCutLab.apk "$work/aligned.apk"
-"$tools/apksigner" verify --verbose out/ShivaCutLab.apk
-echo 'Verified out/ShivaCutLab.apk'
+  --out out/CutLabCreator.apk "$work/aligned.apk"
+"$tools/apksigner" verify --verbose out/CutLabCreator.apk
+echo 'Verified out/CutLabCreator.apk'

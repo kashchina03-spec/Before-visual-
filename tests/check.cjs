@@ -46,3 +46,22 @@ for(const theme of themes){
   assert(contrast('#09271e',t.primary)>=4.5);
 }
 console.log('PASS: thresholds, 12 ranked pairs and both UI colour themes');
+const {toHSV,fromHSV,worst,samplesFor,finishes,rating,safeAccent}=vm.runInNewContext(scripts[0][1]+'\n({toHSV,fromHSV,worst,samplesFor,finishes,rating,safeAccent})');
+for(const hex of ['#FFFFFF','#000000','#FF0000','#00FF00','#0000FF','#123456','#223333','#588AB4']){
+  assert.equal(fromHSV(...toHSV(hex)),hex);
+}
+assert.equal(finishes.length,11);
+const signatures=new Set();
+for(let i=0;i<finishes.length;i++){
+  signatures.add(Buffer.from(samplesFor(i).values).toString('base64'));
+  assert.equal(worst('#000000','#FFFFFF',i,0),21);
+  if(i>0)assert(worst('#FFFFFF','#000000',i,60)<21);
+  const a=safeAccent('#777777','#101820',i,7);
+  assert(worst(a,'#101820',i,7)>=7);
+}
+assert.equal(signatures.size,11);
+assert.equal(worst('#FFFFFF','#000000',0,50),21);
+assert(worst('#FFFFFF','#000000',2,65)<4.5);
+assert(rating(1,5)<=5);
+assert.equal(rating(21,4),10);
+console.log('PASS: HSV wheel, 10 distinct textures, worst contrast and visibility scale');
