@@ -1,0 +1,42 @@
+name: Verify CutLab and package Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check scripts and contrast
+        run: node tests/check.cjs
+      - name: Validate HTML
+        run: npx --yes html-validate@9.7.1 index.html
+      - name: Check mobile layouts and offline mode
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install chromium --only-shell
+          node tests/mobile.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Phone-layouts
+          path: screens/
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShivaCutLab
+          path: out/ShivaCutLab.apk
+          if-no-files-found: error
