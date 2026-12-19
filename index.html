@@ -948,7 +948,7 @@ const motions=[
 ];
 // Editable content is stored separately for each sample.
 const designs=[
- {title:'Doctor intro',type:'Name banner',ref:3,font:0,cap:1,move:2,tex:0,hold:4,box:[798,220],size:[68,39],
+ {title:'Doctor intro',type:'Name banner',ref:3,font:0,cap:1,move:2,tex:0,hold:4,box:[798,220],size:[72,46],
   fields:['Doctor name','Credential'],words:['Dr. Aisha Mehta','Consultant Dermatologist'],
   cue:'Introduce the speaker once, then clear the frame.',
   draw:'Stack the name above the role. Add a narrow accent strip on the left and a fine border around the role.'},
@@ -1510,7 +1510,7 @@ function updateReading(){
   $('meter').firstElementChild.style.background=a.r<4.5?'var(--bad)':'var(--mint)';
   const rows=[['Solid card',a.plain],['With texture',a.textured]];
   if(Number.isFinite(a.hit))rows.push(['Highlight',a.hit]);
-  if(visible().length)rows.push(['Without card¹',a.bare]);
+  if(visible().length)rows.push(['Without card (est.)',a.bare]);
   $('results').replaceChildren();
   for(const [label,r] of rows){
     const div=document.createElement('div');
@@ -1775,7 +1775,7 @@ function options(key){
     finishes.forEach((name,i)=>{
       if(i===0)return;
       const c=newCanvas(320,150);
-      const penSet=pen(c,{...s,tex:i,power:Math.max(23,s.power)});
+      const penSet=pen(c.getContext('2d'),{...s,tex:i,power:Math.max(23,s.power)});
       penSet.rect(0,0,320,150,10);
       penSet.title('Aa',160,76,255,74,true,s.fg,'center');
       put(tileButton(name,c,()=>pick(key,i),s.tex===i),i);
@@ -1832,6 +1832,8 @@ function showFrame(image,sample){
   ready=false;
   frameStats=analyse(image);frameStats.light=[];
   aspect=image.naturalWidth/image.naturalHeight;
+  if(Math.abs(aspect-16/9)<.002)aspect=16/9;
+  if(Math.abs(aspect-9/16)<.0008)aspect=9/16;
   preview.style.aspectRatio=String(aspect);
   preview.classList.toggle('portrait',aspect<1);
   $('sample').hidden=!sample;

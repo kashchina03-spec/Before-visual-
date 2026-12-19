@@ -14,6 +14,7 @@ async function run(){
   const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH,args:['--no-sandbox']});
   try {
     const page=await browser.newPage();
+    page.setDefaultTimeout(8000);
     const errors=[];
     page.on('pageerror',e=>{console.error(e);errors.push(e.message);});
     await page.goto('http://localhost:'+server.address().port+'/');
