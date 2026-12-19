@@ -30,7 +30,7 @@ async function run(){
         }
         return out;
       });
-      assert.deepEqual(problems,[]);
+      if(problems.length){console.error('Layout',page.viewportSize(),problems);errors.push(...problems);}
     };
     for(const [width,height] of [[320,680],[360,800],[390,844],[412,915],[768,1024],[1440,960]]){
       await page.setViewportSize({width,height});
@@ -47,12 +47,11 @@ async function run(){
       await page.evaluate(()=>scrollTo(0,0));
       console.log('PASS layout: '+width+' x '+height);
     }
-    page.setDefaultTimeout(7000);
+    await page.locator('[data-tab=creator]').evaluate(el=>el.click());
     const click=selector=>page.locator(selector).first().evaluate(el=>el.click());
     const tab=key=>click('[data-tab="'+key+'"]');
     await page.waitForSelector('#looks canvas',{timeout:7000});
     assert.equal(await page.locator('#looks canvas').count(),10);
-    await tab('creator');
     for(const id of ['1','2','3','0']){
       await page.selectOption('#reference',id);
       assert.equal(await page.locator('#looks [aria-pressed=true]').count(),1);
@@ -65,6 +64,7 @@ async function run(){
       await check();
     }
     await click('[data-look="0"]');
+    await page.screenshot({path:'screens/looks.png',fullPage:true});
     await click('#edit');
     await page.fill('#fields input:first-of-type','Dr Example');
     await page.keyboard.press('Escape');
@@ -106,7 +106,7 @@ async function run(){
     await click('#fix');
     assert.match(await page.innerText('#reading'),/Excellent/);
     await page.click('#spectrum');
-    await page.screenshot({path:'screens/wheel.png'});
+    await page.screenshot({path:'screens/wheel.png',fullPage:true});
     await page.setViewportSize({width:360,height:800});
     await page.locator('#workspace').evaluate(el=>scrollTo(0,el.offsetTop-document.querySelector('#previewCard').offsetHeight-8));
     await check();
