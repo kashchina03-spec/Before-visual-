@@ -22,6 +22,9 @@ async function run(){
     const check=async()=>{
       const problems=await page.evaluate(()=>{
         const out=[];
+        const score=document.querySelector('#reading small')?.textContent;
+        if(!score||!/^· (10|[0-9])\/10$/.test(score))out.push('Invalid visibility '+score);
+        if(document.querySelector('#results').textContent.includes('NaN'))out.push('Invalid frame contrast');
         if(document.documentElement.scrollWidth>innerWidth)out.push('page overflow');
         for(const el of document.querySelectorAll('button,input')){
           if(!el.offsetWidth)continue;
@@ -56,14 +59,18 @@ async function run(){
       await page.selectOption('#reference',id);
       assert.equal(await page.locator('#looks [aria-pressed=true]').count(),1);
     }
+    const captionExamples=new Set();
     for(let i=0;i<10;i++){
       await click('[data-look="'+i+'"]');
+      captionExamples.add(await page.evaluate(()=>state.caption));
       await click('#openGuide');
       assert(await page.locator('#instructions li').count()>=5);
       await page.keyboard.press('Escape');
       await check();
     }
+    assert.equal(captionExamples.size,10);
     await click('[data-look="0"]');
+    await page.evaluate(()=>Promise.all(document.getAnimations().map(a=>a.finished)));
     await page.screenshot({path:'screens/looks.png',fullPage:true});
     await click('#edit');
     await page.fill('#fields input:first-of-type','Dr Example');
@@ -144,7 +151,32 @@ async function run(){
     await page.click('#safe');
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:'screens/portrait.png'});
+    await tab('text');
+    await click('#edit');
+    await page.fill('#fields input:first-of-type','Keep this exact sentence.');
+    await page.keyboard.press('Escape');
+    await tab('creator');
+    await click('[data-look="2"]');
+    await tab('text');
+    assert.equal(await page.locator('#caption').getAttribute('aria-label'),'Caption · Keep this exact sentence.');
     await check();
+    // Known full-frame pixels test colour conversion, the sampler and the /10 score.
+    await page.evaluate(()=>{
+      function testFrame(colour){
+        const canvas=document.createElement('canvas');canvas.width=320;canvas.height=180;
+        const ctx=canvas.getContext('2d');ctx.fillStyle=colour;ctx.fillRect(0,0,320,180);
+        frameStats=analyse(canvas);frameStats.light=[];
+        showOnly('lower');state.power=0;
+        applyPair('#FFFFFF','#000000');
+        const {edge,bare,score}=assess(settings());
+        return [edge,bare,score];
+      }
+      for(const [colour,expected] of [['#FFFFFF',[21,1,10]],['#000000',[1,21,8]]]){
+        const actual=testFrame(colour);
+        if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('Frame contrast '+colour+' '+actual);
+      }
+    });
+    console.log('PASS: known white and black frames score 10/10 and 8/10 for a black card with white text');
     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
     await page.context().setOffline(true);
     await page.reload();

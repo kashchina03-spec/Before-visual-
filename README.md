@@ -8,7 +8,7 @@ Plan the edit on a frame from your video. Use the examples in any editor. Your s
 
 1. Tap **Upload screenshot** or drop a frame onto the page. **Creator** chooses a starting look using brightness, detail, frame colour and aspect ratio. Check the position yourself. The app cannot detect faces or understand the spoken words.
 2. Choose **Auto** or a channel reference. Try any of the ten looks. The suggested one comes first. Open **How to make this** for sizes, placement, keyframes and hold times. Copy the steps into your notes.
-3. Try ten choices each in **Fonts**, **Graphics**, **Captions**, **Motion** and **Texture**. Use the pencil to change the words. Tap a caption word to highlight it. Tap play to replay the entrance. Use the layer buttons to hide or show graphics.
+3. Try ten choices each in **Fonts**, **Graphics**, **Captions**, **Motion** and **Texture**. Each look has its own example caption. Use the pencil to change the words. Your own caption stays when you try other looks. Tap a caption word to highlight it. Tap play to replay the entrance. Use the layer buttons to hide or show graphics.
 4. In **Wheel**, choose Text, Card or Accent. Drag in the disc to change hue and colour strength. Adjust brightness and texture. **Colours** ranks 12 solid pairs. Manual mode checks a flat fill. Scroll to the frame palette to copy codes or save them by client.
 5. Check **Safe zones**, wording and sources. Tap **Save PNG** for a still overlay on a transparent frame. Put it over the original video at full frame size. Apply motion in your editor. Recreate separate layers from the guide for individual timing.
 
@@ -30,7 +30,7 @@ The examples use original artwork. The app offers interpretations of one public 
 | 4.5:1 to below 7:1 | Good |
 | Below 4.5:1 | Bad |
 
-Ratios use unrounded luminance. The display rounds down to two decimals. The texture check tests the full tile against the text. If a caption uses a focus colour or block, the lower result wins. Without-card contrast uses sample points under visible graphics. It is an estimate for this frame. Test other frames when the subject moves.
+Ratios use unrounded luminance. The display rounds down to two decimals. The texture check tests the full tile against the text. The lowest result counts, including text on a badge or a highlighted word. Without-card contrast uses sample points under visible graphics. It is an estimate for this frame. Test other frames when the subject moves.
 
 The 10-point rating is an editing aid. Text earns up to 8 points from 1:1 to 7:1. Card separation earns up to 2 from 1:1 to 3:1 using the lower quarter of the sampled contrast values. A Bad result scores at most 5 and Good at most 8. Use the ratio to check accessibility.
 

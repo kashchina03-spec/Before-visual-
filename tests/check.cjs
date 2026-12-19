@@ -46,7 +46,9 @@ for(const theme of themes){
   assert(contrast('#09271e',t.primary)>=4.5);
 }
 console.log('PASS: thresholds, 12 ranked pairs and both UI colour themes');
-const {toHSV,fromHSV,worst,samplesFor,finishes,rating,safeAccent}=vm.runInNewContext(scripts[0][1]+'\n({toHSV,fromHSV,worst,samplesFor,finishes,rating,safeAccent})');
+const {hexOf,toHSV,fromHSV,worst,samplesFor,finishes,rating,safeAccent}=vm.runInNewContext(scripts[0][1]+'\n({hexOf,toHSV,fromHSV,worst,samplesFor,finishes,rating,safeAccent})');
+assert.equal(hexOf(Uint8ClampedArray.from([12,171,239])),'#0CABEF');
+assert.equal(hexOf(Uint8ClampedArray.from([0,0,0])),'#000000');
 for(const hex of ['#FFFFFF','#000000','#FF0000','#00FF00','#0000FF','#123456','#223333','#588AB4']){
   assert.equal(fromHSV(...toHSV(hex)),hex);
 }

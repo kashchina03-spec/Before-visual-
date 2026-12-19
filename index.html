@@ -589,7 +589,8 @@ function ranked(palette) {
 // The same RGB maths powers the preview, wheel and contrast tests.
 const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x));
 const channels=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
-const hexOf=rgb=>'#'+rgb.map(c=>Math.round(clamp(c,0,255)).toString(16).padStart(2,'0')).join('').toUpperCase();
+// Canvas returns a typed array. Convert it before mapping numbers to hex strings.
+const hexOf=rgb=>'#'+Array.from(rgb,c=>Math.round(clamp(c,0,255)).toString(16).padStart(2,'0')).join('').toUpperCase();
 function mix(a,b,t){
   const dest=channels(b);
   return hexOf(channels(a).map((c,i)=>c+(dest[i]-c)*t));
@@ -994,6 +995,19 @@ const designs=[
   draw:'Set one short thought below a small label. Add oversized opening quotes and an accent rule.'}
 ];
 const copyFields=designs.map(d=>[...d.words]);
+const examples=[
+  ['Let’s talk about skin.',3],
+  ['Your morning routine',1],
+  ['Try one habit at a time.',2],
+  ['Write down your reading.',3],
+  ['Compare both visits.',1],
+  ['What is dermatology?',2],
+  ['Check the source first.',2],
+  ['Read, note and review.',1],
+  ['Look at the study method.',3],
+  ['Take one small step.',3]
+];
+let captionEdited=false;
 const state={graphic:0,font:0,cap:0,move:0,tex:0,power:0,accent:'#5FE8CE',pos:'auto',shape:0,word:3,caption:'Start with one simple step.',style:0};
 const layers=all('[data-layer]');
 let ready=false,frameStats=null,activeLook=0,ref=0,best=0,activeChannel=3,custom=false;
@@ -1037,6 +1051,7 @@ function applyLook(i,play=true){
   activeLook=i;activeChannel=ref||designs[i].ref;custom=false;
   const {fg,bg,...style}=recipeFor(i);
   Object.assign(state,style);
+  if(!captionEdited)[state.caption,state.word]=examples[i];
   showOnly(i===0?'lower':i===6?'stat':'graphic');
   applyPair(fg,bg);
   selectTab('creator');
@@ -1084,7 +1099,7 @@ function pen(c,s){
   function style(px,bold=true){
     c.font=(bold?'700 ':'400 ')+px+'px "'+family[bold?heading:body]+'",sans-serif';
   }
-  function title(value,x,y,width,px,bold=true,fill=ink,align='left'){
+  function title(value,x,y,width,px,bold=true,fill=ink,align='left',heavy=false){
     const text=String(value);
     if(!text.trim())return;
     style(px,bold);
@@ -1093,6 +1108,10 @@ function pen(c,s){
     if(fitted<px*.68)c.canvas.dataset.small='true';
     style(Math.max(20,fitted),bold);
     c.textAlign=align;c.textBaseline='middle';c.fillStyle=fill;
+    if(heavy){
+      c.lineJoin='round';c.lineWidth=Math.max(1,fitted*.035);c.strokeStyle=fill;
+      c.strokeText(text,x,y,width);
+    }
     c.fillText(text,x,y,width);
   }
   return {rect,line,circle,style,title,ink,accent,inside,surface,radius};
@@ -1235,7 +1254,7 @@ function paintCaption(canvas,s){
       const tag=hot&&[0,8,9].includes(cap);
       if(cap===9||tag)rect(x,y-size*.65,tw,size*1.31,radius(13),tag?accent:undefined);
       const colour=tag?inside:hot&&cap===2?accent:ink;
-      title(token.v,x+tw/2,y+1,tw,size,token.bold,colour,'center');
+      title(token.v,x+tw/2,y+1,tw,size,token.bold,colour,'center',s.style===1);
       if(cap===3&&hot)line(x,y+.6*size,x+tw,y+.6*size,accent,7);
       x+=tw+gap;
     }
@@ -1409,7 +1428,7 @@ function edit(){
   for(const el of visible()){
     if(el.id==='caption'){
       makeField('Caption',state.caption,78,value=>{
-        state.caption=value;
+        state.caption=value;captionEdited=!!value.trim();
         state.word=clamp(state.word,0,Math.max(0,captionWords().length-1));
       });
     }else{
@@ -1490,6 +1509,9 @@ function frameVisibility(s){
   }
   return {edge:edges.sort((a,b)=>a-b)[Math.floor(edges.length/4)],bare:Math.min(...bare)};
 }
+function hasBadge(){
+  return visible().some(el=>el.id!=='caption'&&[1,2,5,7].includes(activeIndex(el)));
+}
 function assess(s){
   const plain=contrast(s.fg,s.bg);
   const textured=worst(s.fg,s.bg,s.tex,s.power);
@@ -1499,9 +1521,10 @@ function assess(s){
     if(s.cap===2)hit=worst(s.accent,s.bg,s.tex,s.power);
     else if([0,8,9].includes(s.cap))hit=contrast(opposite(s.accent),s.accent);
   }
-  const r=Math.min(textured,hit);
+  const badge=hasBadge()?contrast(opposite(s.accent),s.accent):Infinity;
+  const r=Math.min(textured,hit,badge);
   const {edge,bare}=frameVisibility(s);
-  return {r,plain,textured,hit,edge,bare,score:rating(r,edge)};
+  return {r,plain,textured,hit,badge,edge,bare,score:rating(r,edge)};
 }
 function updateReading(){
   const a=assess(settings());
@@ -1514,6 +1537,7 @@ function updateReading(){
   $('meter').firstElementChild.style.background=a.r<4.5?'var(--bad)':'var(--mint)';
   const rows=[['Solid card',a.plain],['With texture',a.textured]];
   if(Number.isFinite(a.hit))rows.push(['Highlight',a.hit]);
+  if(Number.isFinite(a.badge))rows.push(['Badge',a.badge]);
   if(visible().length)rows.push(['Without card (est.)',a.bare]);
   $('results').replaceChildren();
   for(const [label,r] of rows){
@@ -1522,6 +1546,7 @@ function updateReading(){
     $('results').append(div);
   }
   let tip=a.hit<7?'The highlighted word needs more contrast. Adjust the accent.':
+    a.badge<7?'The badge text needs more contrast. Adjust the accent.':
     a.textured<7&&a.plain>=7?'The texture makes text harder to read. Lower its strength.':
     a.r<4.5?'The letters blend into this card. Increase the difference in brightness.':
     a.r<7?'Good for names. Try a bigger brightness gap for captions.':
@@ -1547,7 +1572,7 @@ function fixContrast(){
   if(!chosen)return;
   const {fg,bg,power}=chosen;state.power=power;
   if(state.cap===2)state.accent=safeAccent(state.accent,bg,state.tex,power);
-  if([0,8,9].includes(state.cap)&&contrast(opposite(state.accent),state.accent)<7){
+  if((hasBadge()||[0,8,9].includes(state.cap))&&contrast(opposite(state.accent),state.accent)<7){
     state.accent=safeAccent(state.accent,opposite(state.accent),0,0);
   }
   custom=true;applyPair(fg,bg);notify('Adjusted for 7:1 or higher');
@@ -1672,7 +1697,7 @@ function describe(){
   $('recipe').replaceChildren();
   for(const [label,value] of [
     ['Font pair',fontName(state.font)],['Text / card',selected.fg+' / '+selected.bg],
-    ['Caption',captions[state.cap][0]],['Motion',motions[state.move][0]+' · '+motions[state.move][1]+' ms'],
+    ['Accent',state.accent],['Caption',captions[state.cap][0]],['Motion',motions[state.move][0]+' · '+motions[state.move][1]+' ms'],
     ['Texture',state.tex&&state.power?finishes[state.tex]+' · '+state.power+'%':'Solid']
   ]){
     const row=document.createElement('div');row.append(node('dt',label),node('dd',value));
